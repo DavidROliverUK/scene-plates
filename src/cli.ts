@@ -3,6 +3,7 @@
 // scene-plates svg <spec.json> [--step N | --all] [--theme light|dark] [-o file-or-folder]
 // scene-plates html <spec.json>... -o deck.html
 
+import { sceneText } from './text';
 import { mkdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { VIEWS, type Spec, type View } from './spec';
@@ -82,7 +83,7 @@ if (cmd === 'check') {
   const safe = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const toggle = flags['no-toggle'] ? '' : ' toggle';
   const slides = specs.map((s, i) =>
-    `<section class="slide"${i ? '' : ' data-on'}><scene-plate${view ? ` view="${view}"` : ''}${toggle}><script type="application/json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script></scene-plate></section>`).join('\n');
+    `<section class="slide"${i ? '' : ' data-on'}><scene-plate${view ? ` view="${view}"` : ''}${toggle}><script type="application/json">${JSON.stringify(s).replace(/</g, '\\u003c')}</script><div class="sp-text">${sceneText(s)}</div></scene-plate></section>`).join('\n');
   // Only the pack icons these scenes use travel with the page.
   const used = usedPackIcons(specs);
   const icons = Object.keys(used).length ? `<script>window.ScenePlateIcons=${JSON.stringify(used).replace(/</g, '\\u003c')}</script>\n` : '';
@@ -96,9 +97,11 @@ if (cmd === 'check') {
 .slide{display:none;height:100%;align-items:center;justify-content:center;padding:8px 8px 28px}
 .slide[data-on]{display:flex}
 scene-plate{display:block;width:min(100%,calc((100vh - 40px)*16/9));cursor:pointer;outline:none}
+.sp-text{max-width:64ch;margin:auto;padding:24px;cursor:auto;line-height:1.5}
 .hint{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:var(--muted)}
 @media print{.slide{display:flex;height:auto;break-after:page}.hint,button{display:none}}
-</style></head><body>
+</style>
+<noscript><style>.slide{display:block;height:auto}.hint{display:none}</style></noscript></head><body>
 ${slides}
 <div class="hint">Right arrow, space or click: next step. Left arrow: back.${toggle ? ' F: 3D, isometric or flat.' : ''}</div>
 ${icons}<script>${js}</script>

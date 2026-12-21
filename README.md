@@ -36,6 +36,10 @@ open deck.html                                      # arrows, space or click
 through, with the 3D / Isometric / Flat control. It is
 [`examples/deck.html`](examples/deck.html), the output of the commands above.
 
+The deck also carries each scene as plain text (title, description, steps, parts and connections), inside the
+element the drawing replaces. A reader with no JavaScript, a text-only fetch or an AI agent gets the words; `sceneText`
+in `src/text.ts` builds them from the spec.
+
 - **[Tutorial](docs/tutorial.md)**: build your first scene in seven short parts.
 - **[Gallery](docs/gallery.md)**: every example playing as a GIF, viewable on GitHub.
 

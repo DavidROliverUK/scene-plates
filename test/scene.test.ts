@@ -5,6 +5,7 @@ import type { Spec } from '../src/spec';
 import { compile } from '../src/scene';
 import { renderFrame } from '../src/render';
 import { validate } from '../src/validate';
+import { sceneText } from '../src/text';
 
 const dir = join(import.meta.dir, '..', 'examples');
 const examples = readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -373,4 +374,21 @@ test('the own-icons example reads its files and passes in every view', async () 
   for (const v of ['3d', 'iso', 'flat'] as const) expect(validate(spec, v)).toEqual([]);
   const missing: Spec = { ...spec, icons: { ...spec.icons, camera: 'art/nope.svg' } };
   expect(loadIcons(missing, p)).rejects.toThrow('no such file');
+});
+
+test('a scene has a plain-text version carrying its words', () => {
+  const spec: Spec = { ...base(), title: 'A <b> title', subtitle: 'sub', nodes: [{ id: 'a', label: 'A', sub: 'first', at: [0, 0] }, { id: 'b', label: 'B', at: [3, 0] }],
+    groups: [{ id: 'g', label: 'AREA', contains: ['a', 'b'] }], edges: [{ from: 'a', to: 'b', label: 'sends' }],
+    callouts: [{ id: 'c', text: 'Why it matters.', on: 'a' }], steps: [{ caption: 'First A.', show: ['a'] }, { caption: 'Then B.', show: ['b'], callout: ['c'] }] };
+  const html = sceneText(spec);
+  for (const want of ['A &lt;b&gt; title', 'sub', 'Two boxes joined by one arrow', 'A: first (in AREA)', 'A to B: sends', '<li>First A.</li>', 'Then B. Why it matters.']) expect(html).toContain(want);
+  expect(html).not.toContain('<b>');
+});
+
+test('every example has a plain-text version with all its captions', async () => {
+  for (const f of examples) {
+    const spec = await load(f), html = sceneText(spec), plain = html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    for (const s of spec.steps ?? []) if (s.caption) expect(plain).toContain(s.caption);
+    for (const n of spec.nodes) expect(plain).toContain(n.label);
+  }
 });

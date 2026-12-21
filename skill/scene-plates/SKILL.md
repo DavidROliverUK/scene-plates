@@ -196,7 +196,10 @@ small words and enlarges group labels, so the first step works as a map.
 ```
 
 Or put the JSON inline in a `<script type="application/json">` child, which
-works from `file://` with no server. Attributes: `toggle` (a control and the F key to switch between 3D, isometric and flat), `notitle`, `icons="pack.json"`, `view="3d|iso|flat"`, `theme="light|dark"` (default
+works from `file://` with no server. A deck made by `sp html` also puts each scene's words (title,
+description, captions, parts, connections) as plain text inside the element, so a reader or agent that runs no
+script still gets them; the drawing replaces that text when it mounts. When embedding by hand, put a short text
+version inside `<scene-plate>` for the same reason. Attributes: `toggle` (a control and the F key to switch between 3D, isometric and flat), `notitle`, `icons="pack.json"`, `view="3d|iso|flat"`, `theme="light|dark"` (default
 follows the page's `data-theme`, then the system), `bare` (no background). The
 element has `next()`, `prev()`, `go(i)`, `restart()`, `setView(v)`, `toggleView()`, `step` and `stepCount`;
 `next()` returns `false` on the last step so the deck can move to its next
