@@ -13,7 +13,7 @@ you can run any of them without typing.
 You need [Bun](https://bun.sh). Then:
 
 ```sh
-git clone https://github.com/DavidROliverBA/scene-plates
+git clone https://github.com/DavidROliverUK/scene-plates
 cd scene-plates
 bun install
 ```
